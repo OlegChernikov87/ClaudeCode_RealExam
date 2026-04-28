@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code Architect Exam</title>
+  <style>
+    /* === CodeMie Design System — inlined for portability === */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      --text-base: 1rem;
+      --text-h1: 2rem;
+      --text-h2: 1.5rem;
+      --text-h3: 1rem;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      --radius-2xl: 16px;
+      --radius-full: 9999px;
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.06);
+      --transition-fast: 120ms ease;
+      --transition-base: 200ms ease;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      line-height: 1.5;
+      background-color: #F5F7FA;
+      color: #333333;
+      -webkit-font-smoothing: antialiased;
+      padding: var(--space-6);
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .exam-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-6);
+    }
+
+    .exam-title {
+      font-size: var(--text-h2);
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+      background: #fff;
+      border: 1px solid #E5E5E5;
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: #333;
+    }
+
+    /* Question card */
+    .question-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E5E5;
+      border-radius: var(--radius-2xl);
+      padding: var(--space-8);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .question-counter {
+      font-size: var(--text-sm);
+      color: #2297F6;
+      font-weight: 600;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1a1a1a;
+      line-height: 1.6;
+      margin-bottom: var(--space-6);
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border: 1.5px solid #E5E5E5;
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      transition: border-color var(--transition-base), background-color var(--transition-base);
+      position: relative;
+    }
+
+    .option-card:hover:not(.disabled) {
+      border-color: #BBBBBB;
+      background-color: #FAFBFC;
+    }
+
+    .option-card.selected {
+      border-color: #2297F6;
+      background-color: #F0F8FF;
+    }
+
+    .option-card.disabled {
+      cursor: default;
+    }
+
+    .option-card.correct {
+      border-color: #259F4C;
+      background-color: #F0FFF4;
+    }
+
+    .option-card.incorrect {
+      border-color: #F9303C;
+      background-color: #FFF5F5;
+    }
+
+    .option-card.correct-answer {
+      border-color: #259F4C;
+      background-color: #F0FFF4;
+    }
+
+    .radio-circle {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 50%;
+      border: 2px solid #CCCCCC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      transition: border-color var(--transition-fast);
+    }
+
+    .option-card.selected .radio-circle {
+      border-color: #2297F6;
+    }
+
+    .option-card.selected .radio-circle::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #2297F6;
+    }
+
+    .option-card.correct .radio-circle,
+    .option-card.correct-answer .radio-circle {
+      border-color: #259F4C;
+      background-color: #259F4C;
+    }
+
+    .option-card.correct .radio-circle::after,
+    .option-card.correct-answer .radio-circle::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      border-radius: 0;
+    }
+
+    .option-card.incorrect .radio-circle {
+      border-color: #F9303C;
+      background-color: #F9303C;
+    }
+
+    .option-card.incorrect .radio-circle::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'%3E%3C/line%3E%3Cline x1='6' y1='6' x2='18' y2='18'%3E%3C/line%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      border-radius: 0;
+    }
+
+    .option-text {
+      font-size: var(--text-sm);
+      color: #333;
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .correct-icon {
+      display: none;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      align-self: center;
+    }
+
+    .option-card.correct .correct-icon,
+    .option-card.correct-answer .correct-icon {
+      display: flex;
+      color: #259F4C;
+    }
+
+    /* Result banner */
+    .result-banner {
+      display: none;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      border-radius: var(--radius-xl);
+      margin-bottom: var(--space-4);
+    }
+
+    .result-banner.show {
+      display: flex;
+    }
+
+    .result-banner.correct {
+      background-color: #F0FFF4;
+      border: 1px solid #259F4C;
+    }
+
+    .result-banner.incorrect {
+      background-color: #FFF5F5;
+      border: 1px solid #F9303C;
+    }
+
+    .result-banner-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .result-banner.correct .result-banner-icon {
+      background-color: #259F4C;
+    }
+
+    .result-banner.incorrect .result-banner-icon {
+      background-color: #F9303C;
+    }
+
+    .result-banner-text h3 {
+      font-size: var(--text-base);
+      font-weight: 700;
+    }
+
+    .result-banner.correct .result-banner-text h3 {
+      color: #259F4C;
+    }
+
+    .result-banner.incorrect .result-banner-text h3 {
+      color: #F9303C;
+    }
+
+    .result-banner-text p {
+      font-size: var(--text-sm);
+      color: #666;
+      margin-top: 2px;
+    }
+
+    /* Explanation accordion */
+    .explanation {
+      margin-top: var(--space-2);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: none;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .explanation-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: var(--space-2) var(--space-3);
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      transition: background-color var(--transition-fast);
+    }
+
+    .explanation-toggle.correct {
+      background-color: #E8F8EE;
+      color: #259F4C;
+    }
+
+    .explanation-toggle.incorrect {
+      background-color: #FEF2F2;
+      color: #F9303C;
+    }
+
+    .explanation-toggle:hover {
+      filter: brightness(0.97);
+    }
+
+    .explanation-toggle .chevron {
+      transition: transform var(--transition-base);
+    }
+
+    .explanation-toggle.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .explanation-content {
+      display: none;
+      padding: var(--space-3);
+      font-size: var(--text-sm);
+      color: #555;
+      line-height: 1.6;
+      background: #FAFAFA;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    .explanation-content.show {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-6);
+      padding-top: var(--space-4);
+      border-top: 1px solid #E5E5E5;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: var(--text-sm);
+      border-radius: var(--radius-lg);
+      border: 1px solid transparent;
+      cursor: pointer;
+      padding: 10px 24px;
+      transition: all var(--transition-base);
+      text-decoration: none;
+    }
+
+    .btn-submit {
+      background-color: #2297F6;
+      color: white;
+      flex: 1;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background-color: #1a7fd4;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      background-color: #259F4C;
+      color: white;
+      flex: 1;
+      display: none;
+    }
+
+    .btn-next:hover {
+      background-color: #1e8a40;
+    }
+
+    .btn-secondary {
+      background-color: #fff;
+      color: #333;
+      border: 1px solid #E5E5E5;
+    }
+
+    .btn-secondary:hover {
+      background-color: #F5F5F5;
+    }
+
+    /* Progress bar */
+    .progress-wrapper {
+      margin-bottom: var(--space-4);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background-color: #E5E5E5;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2297F6, #259F4C);
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
+    }
+
+    /* Final results */
+    .results-screen {
+      display: none;
+      text-align: center;
+      padding: var(--space-8);
+    }
+
+    .results-screen.show {
+      display: block;
+    }
+
+    .results-score {
+      font-size: 4rem;
+      font-weight: 700;
+      color: #259F4C;
+      margin: var(--space-4) 0;
+    }
+
+    .results-score.failing {
+      color: #F9303C;
+    }
+
+    .results-subtitle {
+      font-size: 1.1rem;
+      color: #666;
+      margin-bottom: var(--space-6);
+    }
+
+    .btn-restart {
+      background-color: #2297F6;
+      color: white;
+      padding: 12px 32px;
+      font-size: var(--text-base);
+    }
+
+    .btn-restart:hover {
+      background-color: #1a7fd4;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: #F0F0F0;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #E5E5E5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="exam-header">
+      <h1 class="exam-title">Claude Code Architect Exam</h1>
+      <div class="score-badge" id="scoreBadge">Score: 0 / 0</div>
+    </div>
+
+    <div class="progress-wrapper">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="question-meta">
+        <span class="question-counter" id="questionCounter">Question 1 of 17</span>
+      </div>
+
+      <div class="result-banner" id="resultBanner">
+        <div class="result-banner-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div class="result-banner-text">
+          <h3 id="resultTitle">Correct!</h3>
+          <p id="resultDesc">Great job! Review the explanations below.</p>
+        </div>
+      </div>
+
+      <p class="question-text" id="questionText"></p>
+
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-submit" id="btnSubmit" disabled>Submit Answer</button>
+        <button class="btn btn-next" id="btnNext">Next Question</button>
+      </div>
+    </div>
+
+    <div class="results-screen" id="resultsScreen">
+      <h2 style="font-size:1.5rem;font-weight:700;color:#1a1a1a;">Exam Complete</h2>
+      <div class="results-score" id="finalScore">0%</div>
+      <p class="results-subtitle" id="finalDetail">You answered 0 out of 17 questions correctly.</p>
+      <button class="btn btn-restart" onclick="restartExam()">Restart Exam</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "In a multi-agent research pipeline, the synthesis agent discovers that the set of sources retrieved by the search agent does not cover one of the important subtopics. What is the most architecturally correct behavior?",
+        options: [
+          { letter: "A", text: "The synthesis agent directly invokes the search agent again to retrieve additional sources on the missing subtopic.", correct: false, explanation: "In a properly designed multi-agent architecture, agents should not directly invoke each other. This violates the principle of separation of concerns and the coordinator pattern. Direct agent-to-agent communication bypasses the orchestration layer, making the system harder to monitor, debug, and control." },
+          { letter: "B", text: "The synthesis agent reports the coverage gap to the coordinator, which then initiates a new targeted search and re-invokes the synthesis agent with updated sources.", correct: true, explanation: "This follows the coordinator pattern correctly. The coordinator is the single entity responsible for workflow control and inter-agent communication. When the synthesis agent identifies a gap, it reports back to the coordinator, which decides the next step. This maintains clean separation of concerns, observability, and control flow." },
+          { letter: "C", text: "The coordinator independently detects the gap by analyzing the synthesis agent's output, then triggers a new search without the synthesis agent explicitly reporting it.", correct: false, explanation: "While the coordinator could theoretically analyze outputs, this approach is less reliable and more complex. It requires the coordinator to duplicate the synthesis agent's domain expertise to detect gaps. The correct pattern is for the agent that discovers the problem to explicitly communicate it." },
+          { letter: "D", text: "No action is taken because the pipeline has already completed its designated phases and re-execution would violate the workflow contract.", correct: false, explanation: "A rigid, single-pass pipeline that cannot handle iterative refinement is a design flaw, not a feature. Modern agentic architectures support iterative loops precisely for cases where initial results are insufficient. The key is that iteration should be managed by the coordinator." }
+        ]
+      },
+      {
+        question: "Compliance requires that refunds exceeding $500 must automatically escalate to a human agent \u2014 this rule cannot be left to model discretion. Despite clear system prompt instructions, production logs show the agent occasionally processes high-value refunds directly (3% failure rate). How should you achieve guaranteed compliance?",
+        options: [
+          { letter: "A", text: "Implement a hook to intercept tool calls; when the refund process amount exceeds $500, block it and invoke human escalation.", correct: true, explanation: "This is the only approach that provides deterministic, guaranteed enforcement. By implementing a programmatic check at the tool/infrastructure layer that intercepts the refund tool call before execution, you ensure the rule is enforced regardless of what the model decides. This moves compliance from probabilistic (model behavior) to deterministic (code execution)." },
+          { letter: "B", text: "Add few-shot examples to the prompt showing correct escalation behavior at various refund amounts ($400, $500, $600).", correct: false, explanation: "Few-shot examples improve model behavior probabilistically but cannot guarantee 100% compliance. The model may still occasionally deviate. For hard compliance rules, probabilistic improvements are insufficient \u2014 you need deterministic enforcement." },
+          { letter: "C", text: "Strengthen the system prompt with emphatic language: \"CRITICAL POLICY: Refunds over $500 MUST trigger human escalation. NEVER process these directly.\"", correct: false, explanation: "Emphatic language in system prompts can reduce violation frequency but cannot eliminate it entirely. The existing 3% failure rate already occurs despite clear instructions. Intensifying language may reduce the rate but will never achieve the 0% required for compliance." },
+          { letter: "D", text: "Modify the refund tool to return an error with message \"Amount exceeds policy limit \u2014 please escalate\" when threshold is exceeded.", correct: false, explanation: "While this adds a system-level check, it still relies on the model to correctly handle the error response and choose to escalate. The model could potentially retry or misinterpret the error. Option A is superior because it completely blocks the action and triggers escalation programmatically." }
+        ]
+      },
+      {
+        question: "The system processes product reviews using tool use with a defined schema: rating (integer 1-5), pros (string array), cons (string array), and overall_sentiment (enum: positive, negative, mixed). Testing reveals two issues: (1) for brief reviews like \"Great product!\", Claude fabricates specific pros and cons, and (2) for sarcastic reviews like \"Well that was... interesting\", Claude picks sentiment arbitrarily. What schema modification best addresses both issues?",
+        options: [
+          { letter: "A", text: "Make pros and cons optional fields, and add \"neutral\" and \"unclear\" to the sentiment enum.", correct: false, explanation: "Making fields optional conflates \"no information available\" with \"the field doesn't apply.\" It also adds \"neutral\" which is a distinct sentiment category, not an indicator of ambiguity. The issue isn't that reviews are neutral \u2014 it's that sentiment cannot be determined." },
+          { letter: "B", text: "Allow empty arrays for pros/cons as valid output, and add \"unclear\" to the sentiment enum.", correct: true, explanation: "This is the most precise schema modification. Empty arrays explicitly communicate \"I found no specific pros/cons to extract\" without fabricating content. Adding \"unclear\" to the sentiment enum gives the model a valid option for genuinely ambiguous cases. This distinguishes between: has data (populated array), no data found (empty array)." },
+          { letter: "C", text: "Allow null values for pros/cons, and add \"unclear\" to the sentiment enum.", correct: false, explanation: "While null addresses the fabrication issue, null is semantically less precise than an empty array. Null typically means \"not applicable\" or \"unknown,\" whereas an empty array means \"I looked and found nothing specific.\" For extraction tasks, the empty array better communicates the extraction attempt." },
+          { letter: "D", text: "Add an extraction_confidence field (0.0-1.0) for each value, and filter outputs where confidence falls below a threshold.", correct: false, explanation: "Confidence scores don't prevent the fabrication problem \u2014 they just flag it after the fact. The model may still generate fabricated pros/cons with moderate confidence scores. This treats the symptom rather than the cause (no valid output option for ambiguous/empty cases)." }
+        ]
+      },
+      {
+        question: "Your research assistant helps users analyze academic papers over extended conversations. After conversations exceed 60K tokens, users ask follow-up questions requiring precise numerical details (sample sizes, exact p-values, inclusion criteria). Your current approach summarizes paper discussions after 8 turns. Users report that responses to precision-dependent questions are often hedged or inaccurate. What's the most effective architectural change?",
+        options: [
+          { letter: "A", text: "Maintain a structured database of key facts extracted from each paper (sample sizes, statistics, methods) and retrieve relevant entries into context when precision-dependent questions are detected.", correct: true, explanation: "This separates storage of precise numerical facts from conversational context. A structured database preserves exact figures without degradation from summarization. When a precision-dependent question is detected, the system retrieves exact values, ensuring numerical accuracy regardless of conversation length." },
+          { letter: "B", text: "Keep source text from methodology and results sections in context permanently, while summarizing only the conversational discussion portions.", correct: false, explanation: "While this preserves precision, it's not scalable. In extended conversations analyzing multiple papers, permanently keeping full methodology and results sections would quickly exhaust the context window. If a user discusses 5-10 papers, the raw text alone could fill the entire context." },
+          { letter: "C", text: "Use a separate Claude call with explicit instructions to generate higher-fidelity summaries that preserve all numerical details and statistical values.", correct: false, explanation: "Even \"higher-fidelity\" summaries introduce lossy compression. Summaries are generative processes \u2014 they paraphrase and can inadvertently alter precise values. No matter how carefully crafted, summaries cannot guarantee preservation of all numerical details with the same fidelity as storing original values in a structured format." },
+          { letter: "D", text: "Implement retrieval that re-injects relevant paper sections when the user's question suggests they need specific numerical details.", correct: false, explanation: "While RAG is a valid approach, it's less effective than Option A for this use case. Re-injecting raw paper sections uses more context tokens than injecting pre-extracted structured facts, and may include irrelevant surrounding text. A structured database provides more precise, token-efficient retrieval." }
+        ]
+      },
+      {
+        question: "You are processing thousands of documents using the Message Batches API. Approximately 97% completed successfully, but the remaining ~3% failed with \"context exceeded\" errors. What is the most effective and resilient solution?",
+        options: [
+          { letter: "A", text: "Resubmit the entire batch including all documents.", correct: false, explanation: "Resubmitting the entire batch wastes resources by reprocessing the 97% that already succeeded. This is cost-inefficient (you pay for all tokens again), and the same documents will fail again since their size hasn't changed." },
+          { letter: "B", text: "Resubmit only the failed documents in a new batch without modification.", correct: false, explanation: "If these documents failed due to \"context exceeded,\" resubmitting them unchanged will produce the same error. The documents are too large for the model's context window. Simply retrying without addressing the root cause will not fix the problem." },
+          { letter: "C", text: "Split the failed documents into smaller chunks and resubmit them as separate batch requests.", correct: true, explanation: "This directly addresses the root cause \u2014 these documents exceeded the context window limit. By chunking the oversized documents into smaller pieces that fit within token limits, each chunk can be processed successfully. This is cost-efficient (only reprocesses the 3%) and resilient." },
+          { letter: "D", text: "Increase the model's maximum token limit to accommodate larger documents.", correct: false, explanation: "The context window size is a fixed property of the model \u2014 you cannot arbitrarily increase it beyond the model's supported maximum. If documents exceed the maximum context window, there is no configuration option to increase this limit." }
+        ]
+      },
+      {
+        question: "A customer support agent has already confirmed that a user's issue is resolvable by the bot. The user then says: \"I just want to speak to someone who can actually help.\" How should the agent respond?",
+        options: [
+          { letter: "A", text: "Immediately escalate to a human agent without further interaction.", correct: false, explanation: "While this respects the user's statement, it's an overreaction that ignores important context. The agent has already identified a solution. Immediate escalation wastes human agent resources and may result in longer resolution times (wait queues). The statement expresses frustration, not necessarily a firm demand." },
+          { letter: "B", text: "Acknowledge the user's frustration, briefly explain that a solution has been identified, and offer the explicit choice: proceed with the bot's solution or transfer to a human agent.", correct: true, explanation: "This balances user autonomy with efficient service. It acknowledges the emotional signal (frustration), provides relevant information (a solution exists), and empowers the user to make an informed decision. This respects the user's agency while ensuring they're aware that immediate help is available." },
+          { letter: "C", text: "Ignore the statement as emotional noise and continue presenting the bot's solution.", correct: false, explanation: "Ignoring a user's explicit statement \u2014 even if emotionally driven \u2014 violates basic conversational respect and UX principles. This will likely increase frustration and damage trust in the system." },
+          { letter: "D", text: "Always escalate whenever any language suggesting dissatisfaction with the bot is detected, regardless of context.", correct: false, explanation: "An overly broad escalation policy would transfer a large percentage of conversations to human agents unnecessarily, defeating the purpose of automation. Policy should distinguish between firm escalation requests and expressions of frustration." }
+        ]
+      },
+      {
+        question: "An AI agent prepends all answers with filler phrases like \"Clearly!\" or \"Let me help you!\" even deep in conversation. You want the agent to reply in a more reserved, professional manner. What is the most effective approach?",
+        options: [
+          { letter: "A", text: "Change the system prompt to explicitly instruct the agent to avoid filler phrases and maintain a reserved, direct tone.", correct: false, explanation: "While system prompt instructions can influence tone, they are probabilistic and may not consistently prevent deeply ingrained response patterns. The model may still occasionally revert, especially in longer conversations where the system prompt's influence can diminish." },
+          { letter: "B", text: "Use assistant prefilling \u2014 prepend the assistant's response with a direct opening, leaving the model to continue from that point.", correct: true, explanation: "Assistant prefilling is the most direct and effective technique for controlling response openings. By injecting the beginning of the assistant's response, you architecturally prevent the model from inserting filler phrases. The model continues generation from the prefilled text, maintaining the established tone deterministically." },
+          { letter: "C", text: "Lower the temperature parameter to reduce randomness in the model's output.", correct: false, explanation: "Lower temperature makes outputs more deterministic but doesn't specifically address filler phrases. If the model's most likely tokens include these phrases, lowering temperature may actually reinforce them. Temperature controls randomness, not style or content choices." },
+          { letter: "D", text: "Implement post-processing to strip common greeting/filler phrases from the response before displaying to the user.", correct: false, explanation: "Post-processing is a band-aid that treats the symptom rather than the cause. It's fragile (requires maintaining a list of phrases), can introduce truncation artifacts, and wastes tokens generating text that will be removed." }
+        ]
+      },
+      {
+        question: "A party scheduling assistant spends an average of 4.2 turns asking clarifying questions, causing significant user abandonment. When not asking these questions, users sometimes receive incorrect party proposals. How should this be fixed?",
+        options: [
+          { letter: "A", text: "Combine all clarifying questions into a single turn (e.g., \"What venue size, number of people, budget, and dates would you prefer?\").", correct: false, explanation: "While this reduces turn count, a single message with multiple questions creates cognitive overload. Research shows users tend to answer only the first or last question in multi-part messages, or provide incomplete answers." },
+          { letter: "B", text: "Implement an intake form with structured fields that the user fills out before the conversation begins.", correct: false, explanation: "Intake forms create a barrier to entry that may reduce engagement even more than clarifying questions. Users approaching a conversational assistant expect a conversational experience, not a form." },
+          { letter: "C", text: "Make reasonable default assumptions (e.g., next weekend, mid-sized venue, moderate budget) and present a concrete proposal, then adjust based on user corrections.", correct: false, explanation: "Presenting proposals based on assumptions risks appearing presumptuous and may require multiple correction cycles. If defaults are far from what the user wants, the back-and-forth correction process may take even more turns than upfront clarification." },
+          { letter: "D", text: "Begin with a concrete recommendation based on available context, then iteratively refine based on user feedback and preferences expressed in their responses.", correct: true, explanation: "This approach balances information gathering with engagement. By immediately providing value (a concrete suggestion) and then adjusting based on natural conversational feedback, it reduces perceived friction while still converging on accurate proposals. Users stay engaged because they see immediate progress \u2014 the 'propose-and-refine' pattern minimizes both abandonment and inaccuracy." }
+        ]
+      },
+      {
+        question: "A 45-turn customer support conversation covers three topics: a refund (turns 0-15), an email change (turns 15-20), and an order inquiry (turns 20-45). The conversation is reaching the context limit. The user then asks \"What happened with my refund?\" referring back to the first topic. How should the system enable the agent to handle this properly?",
+        options: [
+          { letter: "A", text: "Extract structured data (order IDs, statuses, key information) into a separate persistent context layer that remains available regardless of conversation length.", correct: true, explanation: "By extracting and storing structured facts (order ID, refund status, amounts, decisions made) in a persistent layer outside the main conversation context, the system can reliably retrieve this information even when original turns have been summarized or truncated. This separates factual state from conversational flow." },
+          { letter: "B", text: "Create a narrow summary of previous topics, keeping only the current issue's history verbatim.", correct: false, explanation: "Narrow summaries of earlier topics risk losing the precise details needed to answer \"What happened with my refund?\" \u2014 exact amounts, reference numbers, decisions made. Summaries are lossy and may not preserve the specific facts the user is asking about." },
+          { letter: "C", text: "Rely on an MCP server to fetch actual refund information from the backend system.", correct: false, explanation: "While fetching fresh data from backend systems is valuable, it doesn't solve the conversational context problem. The user may be asking about what was discussed and decided in the conversation, not just the current system state." },
+          { letter: "D", text: "Implement a sliding context window that retains the most recent N messages.", correct: false, explanation: "A sliding window keeping only recent messages is exactly the approach that creates this problem. With turns 0-15 discussing the refund and the window only covering recent turns, the refund discussion would be entirely lost." }
+        ]
+      },
+      {
+        question: "A gym/fitness assistant styles responses based on user experience level (experts get concise technical answers; beginners get step-by-step instructions). The styling works well when the level is known, but the agent frequently misjudges the user's experience level. What is the most direct approach to fix this?",
+        options: [
+          { letter: "A", text: "Implement an intake form or onboarding question asking for the user's fitness experience level upfront.", correct: true, explanation: "This is the most direct solution. The issue isn't with response styling (which works well once level is known) \u2014 it's with level detection. Explicitly asking the user their experience level eliminates guesswork entirely. This is deterministic: instead of inferring level from ambiguous signals, you simply ask." },
+          { letter: "B", text: "Rewrite the system prompt to mirror the user's vocabulary and tone rather than attempting to classify their level, keeping only critical conditional rules (e.g., injury disclaimers).", correct: false, explanation: "While mirroring vocabulary is a reasonable heuristic, it's less direct than simply asking. It still requires the model to infer level from linguistic cues, which is the same inference task that's currently failing. A user might use simple language while being experienced." },
+          { letter: "C", text: "Add more detailed branching logic and classification criteria to the system prompt for determining user experience level.", correct: false, explanation: "Adding more branches makes the prompt more complex but doesn't solve the fundamental problem \u2014 the model still has to infer level from conversational signals, which is inherently unreliable. More complex criteria can actually increase errors by creating more edge cases." },
+          { letter: "D", text: "Use few-shot examples in the system prompt showing how to identify expert vs. beginner users from their messages.", correct: false, explanation: "Few-shot examples can improve classification accuracy but still rely on probabilistic inference from user messages. Users don't always signal their expertise level clearly. This improves the same failing mechanism rather than replacing it with a direct, reliable method." }
+        ]
+      },
+      {
+        question: "The agent verifies customer identity through a multi-step process before resetting passwords. During testing, after the customer answers the third verification question, the agent asks them to provide their name again, as if the earlier exchange never happened. What's the most likely cause?",
+        options: [
+          { letter: "A", text: "The conversation history isn't being passed in subsequent API requests.", correct: true, explanation: "Claude's API is stateless \u2014 each API call requires the full conversation history in the messages array. If the application code fails to include previous turns, Claude has no memory of prior exchanges. This is a common implementation bug where the developer doesn't properly accumulate and pass the conversation history." },
+          { letter: "B", text: "The prompt lacks instructions telling Claude to remember information across multiple exchanges.", correct: false, explanation: "Claude doesn't need explicit instructions to \"remember\" information \u2014 it naturally maintains coherence within the conversation context provided to it. If history is correctly passed, Claude will reference prior exchanges automatically. The issue is technical implementation, not prompt engineering." },
+          { letter: "C", text: "Claude's memory retention is limited to two conversational turns by default, requiring explicit configuration to extend it.", correct: false, explanation: "This is factually false. Claude does not have a \"turn memory limit\" that requires configuration. Claude processes the entire conversation history provided in each API request. There is no built-in restriction on how many turns Claude can \"remember.\"" },
+          { letter: "D", text: "The system prompt is too long and is pushing earlier conversation turns out of the context window.", correct: false, explanation: "While context window overflow is real, it's unlikely at only 3 turns of identity verification. A multi-step verification (name, date of birth, security question) uses very few tokens. Context issues emerge in much longer conversations, not after 3 simple exchanges." }
+        ]
+      },
+      {
+        question: "You receive documents that must be processed within a 30-hour SLA. You decide to use the Message Batches API. How frequently should you submit batches to guarantee SLA compliance?",
+        options: [
+          { letter: "A", text: "Use the real-time API instead of the Batch API.", correct: false, explanation: "While the real-time API provides immediate responses, it doesn't leverage the 50% cost reduction of the Batch API. The question asks how to use the Batch API within the SLA, not whether to abandon it entirely." },
+          { letter: "B", text: "Submit batches every 4 hours.", correct: false, explanation: "While this would technically meet the SLA (4 + 24 = 28 < 30 hours), it's more conservative than necessary. Submitting every 4 hours means more frequent submissions, more API overhead, and potentially smaller batches that don't maximize throughput efficiency." },
+          { letter: "C", text: "Submit batches every 6 hours.", correct: true, explanation: "The Message Batches API has a maximum processing window of 24 hours. To guarantee the 30-hour SLA: submission interval + max processing time \u2264 30 hours. With 6-hour intervals: a document arriving just after a batch waits at most 6 hours for the next batch, plus up to 24 hours for processing = 30 hours maximum." },
+          { letter: "D", text: "Submit batches every 8 hours.", correct: false, explanation: "With 8-hour intervals, the worst case would be: 8 hours wait + 24 hours processing = 32 hours. This exceeds the 30-hour SLA and therefore does not guarantee compliance." }
+        ]
+      },
+      {
+        question: "When building an application that processes Claude's responses programmatically, what is the primary advantage of using structured output (JSON with a defined schema) compared to free-form text responses?",
+        options: [
+          { letter: "A", text: "The JSON schema guarantees that Claude's responses will always be factually accurate and free of hallucinations.", correct: false, explanation: "Structured output controls format, not factual accuracy. A JSON response can still contain fabricated or incorrect values within its properly-formatted fields. Schema validation ensures structural correctness but has no bearing on content truthfulness." },
+          { letter: "B", text: "Structured output with a defined schema ensures responses conform to a predictable format, eliminating the need to parse unstructured text and enabling reliable programmatic consumption.", correct: true, explanation: "This is the primary benefit. By defining a JSON schema, you guarantee consistent structure with expected fields and data types. This eliminates fragile regex-based parsing, reduces integration errors, and enables direct programmatic consumption." },
+          { letter: "C", text: "Structured output reduces API costs because JSON responses use fewer tokens than equivalent natural language responses.", correct: false, explanation: "JSON responses often use more tokens due to formatting characters (braces, quotes, colons, commas) and repeated key names. Structured output is a reliability optimization, not a cost optimization." },
+          { letter: "D", text: "Structured output enables Claude to process requests faster because the model can skip its reasoning phase when a schema is provided.", correct: false, explanation: "Providing a JSON schema does not skip or accelerate Claude's internal processing. The model still performs the same reasoning; it simply constrains the output format." }
+        ]
+      },
+      {
+        question: "You are using a sliding context window that retains only the last 25 messages, discarding everything earlier. Users report quality degradation as the bot forgets or confuses earlier information. What is the most effective improvement?",
+        options: [
+          { letter: "A", text: "Increase the window size from 25 to 50 messages.", correct: false, explanation: "Simply increasing window size delays the problem but doesn't solve it. Eventually conversations will exceed 50 messages and the same degradation occurs. Additionally, larger windows consume more tokens per request, increasing costs and latency." },
+          { letter: "B", text: "Make a supplementary API call on each turn to summarize the messages being dropped, and prepend that summary to the context.", correct: false, explanation: "While summarization preserves some context, a single rolling summary becomes increasingly lossy over long conversations. Important details get progressively compressed, and each summarization step can introduce inaccuracies." },
+          { letter: "C", text: "Implement a hybrid approach: maintain a structured memory store for key facts and decisions, use summarization for conversational flow, and keep the most recent messages verbatim.", correct: true, explanation: "The hybrid approach addresses all failure modes. Structured memory preserves precise facts without degradation. Summarization maintains conversational continuity. Verbatim recent messages provide full detail for the current interaction. This multi-tier strategy uses the most appropriate mechanism for each type of information." },
+          { letter: "D", text: "Implement a retrieval-based system that stores all messages in a vector database and fetches relevant prior messages based on the current query.", correct: false, explanation: "While retrieval can help, it introduces latency, may retrieve irrelevant messages based on surface-level similarity, and misses important context that isn't semantically similar to the current query. A hybrid structured approach is more appropriate for conversation history." }
+        ]
+      },
+      {
+        question: "Your RAG-powered assistant retrieves relevant documents to answer questions, but the retrieved content fills most of the context window, leaving almost no room for conversation history. Users report the assistant loses track of prior exchanges. What is the most effective approach?",
+        options: [
+          { letter: "A", text: "Prioritize the RAG content budget and accept reduced conversation history, since accurate retrieval is more important than conversational memory.", correct: false, explanation: "This sacrifices user experience for retrieval completeness. Users expect conversational continuity \u2014 an assistant that forgets what was just discussed feels broken regardless of how accurate its individual answers are." },
+          { letter: "B", text: "Summarize all RAG results on each retrieval and update the summaries to fit within a fixed token budget.", correct: false, explanation: "Summarizing RAG results introduces lossy compression that may lose the precise details, quotes, or specific facts that make RAG valuable. If you summarize retrieved content anyway, much of RAG's value (grounding in source material) is diminished." },
+          { letter: "C", text: "Implement a sliding window that retains only the results from the last 2-3 RAG queries, discarding older retrievals.", correct: false, explanation: "This may discard retrieval results still relevant to the ongoing conversation. If a user asks follow-up questions about a topic retrieved 4 queries ago, that information is lost." },
+          { letter: "D", text: "Implement a hybrid approach: allocate fixed budgets for RAG content, conversation history summary, and recent messages; dynamically adjust RAG inclusion based on relevance scores.", correct: true, explanation: "A hybrid budget allocation addresses the core tension between retrieval quality and conversational coherence. By setting fixed allocations and dynamically adjusting what RAG content is included based on relevance, you maintain both grounded responses and conversational continuity." }
+        ]
+      },
+      {
+        question: "A social media posting bot prepares posts and asks \"Ready to post?\" Users confirm with a single click within 2 seconds. However, posts frequently go to wrong accounts, have incorrect topics, or other errors \u2014 yet users didn't notice when confirming. How can this be improved?",
+        options: [
+          { letter: "A", text: "Add a mandatory delay (e.g., 5-second countdown) before the confirm button becomes active.", correct: false, explanation: "A delay forces users to wait but doesn't ensure they review content. Users may simply wait out the timer without engaging with the details. This adds friction without improving comprehension." },
+          { letter: "B", text: "Require users to type a confirmation phrase (e.g., \"POST\" or the account name) instead of clicking a button.", correct: false, explanation: "While typing requires more deliberate action, it doesn't necessarily mean users will review the full post details. A user can type \"POST\" reflexively without reading the account, topic, or content." },
+          { letter: "C", text: "Display an expanded confirmation summary showing the full post content, target account, scheduled time, and topic \u2014 requiring users to review key details before confirming.", correct: true, explanation: "This directly addresses the root cause: users confirm without reviewing because the prompt doesn't surface critical information. By presenting an expanded summary with all key details at the confirmation step, users can naturally scan for errors. Making errors visible at decision time enables users to catch them without artificial friction." },
+          { letter: "D", text: "Implement automatic validation that verifies the post matches the user's most frequently used account and typical topics before allowing confirmation.", correct: false, explanation: "Automated validation cannot fully replace human review. It may generate false positives (flagging intentional posts to different accounts) or miss errors that don't match its rules. The core issue is human review quality, best solved by making information visible." }
+        ]
+      },
+      {
+        question: "Users report that final reports sometimes lack depth on specific subtopics. The document analysis agent frequently identifies gaps (e.g., \"retrieved sources discuss API authentication but lack details on token refresh patterns\") but under the current strict pipeline, this insight isn't actionable since search has already completed. What's the most effective architectural change?",
+        options: [
+          { letter: "A", text: "Have the analysis agent report specific gaps to the coordinator, which triggers targeted searches and re-invokes analysis until coverage is sufficient.", correct: true, explanation: "This implements the iterative refinement loop through proper orchestration. The analysis agent communicates gaps to the coordinator, which triggers focused follow-up searches. This creates a feedback loop that continues until sufficient coverage is achieved, maintaining proper separation of concerns." },
+          { letter: "B", text: "Add a research planning agent before the search phase that decomposes topics into specific sub-questions.", correct: false, explanation: "Research planning operates before content analysis occurs. It cannot anticipate all gaps because it doesn't know what the search will or won't find. Some gaps only become apparent after seeing what was actually retrieved." },
+          { letter: "C", text: "Have the coordinator review analysis output for gap indicators and re-invoke search with gap-informed queries when gaps are detected.", correct: false, explanation: "Having the coordinator independently analyze outputs for gaps duplicates the analysis agent's expertise. The correct flow is: the analysis agent (with domain expertise) explicitly reports gaps, and the coordinator (with orchestration authority) acts on them." },
+          { letter: "D", text: "Have the synthesis agent attach confidence scores to each section and flag areas with insufficient coverage for manual review.", correct: false, explanation: "This doesn't resolve the gap \u2014 it only documents it and defers to humans. The question asks for an architectural change that makes gap insights actionable within the pipeline, not one that requires human intervention." }
+        ]
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = 0;
+    let selectedOption = null;
+    let isSubmitted = false;
+
+    function renderQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById('questionCounter').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+      document.getElementById('questionText').textContent = q.question;
+      document.getElementById('progressFill').style.width = `${(currentQuestion / questions.length) * 100}%`;
+
+      const optionsList = document.getElementById('optionsList');
+      optionsList.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const optDiv = document.createElement('div');
+        optDiv.className = 'option-card';
+        optDiv.setAttribute('data-index', idx);
+        optDiv.onclick = () => selectOption(idx);
+
+        optDiv.innerHTML = `
+          <div class="radio-circle"></div>
+          <div class="option-text"><strong>${opt.letter})</strong> ${opt.text}</div>
+          <div class="correct-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+        `;
+
+        const explanation = document.createElement('div');
+        explanation.className = 'explanation';
+        explanation.innerHTML = `
+          <button class="explanation-toggle ${opt.correct ? 'correct' : 'incorrect'}" onclick="toggleExplanation(event, this)">
+            <span>${opt.correct ? '\u2299 Why this is correct' : '\u2299 Why this is incorrect'}</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="explanation-content">${opt.explanation}</div>
+        `;
+
+        optDiv.appendChild(explanation);
+        optionsList.appendChild(optDiv);
+      });
+
+      // Reset state
+      selectedOption = null;
+      isSubmitted = false;
+      document.getElementById('btnSubmit').style.display = 'inline-flex';
+      document.getElementById('btnSubmit').disabled = true;
+      document.getElementById('btnNext').style.display = 'none';
+      document.getElementById('resultBanner').className = 'result-banner';
+    }
+
+    function selectOption(idx) {
+      if (isSubmitted) return;
+      selectedOption = idx;
+
+      document.querySelectorAll('.option-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+      document.querySelectorAll('.option-card')[idx].classList.add('selected');
+      document.getElementById('btnSubmit').disabled = false;
+    }
+
+    function submitAnswer() {
+      if (selectedOption === null || isSubmitted) return;
+      isSubmitted = true;
+
+      const q = questions[currentQuestion];
+      const isCorrect = q.options[selectedOption].correct;
+
+      if (isCorrect) {
+        score++;
+      }
+      answered++;
+
+      document.getElementById('scoreBadge').textContent = `Score: ${score} / ${answered}`;
+
+      // Show result banner
+      const banner = document.getElementById('resultBanner');
+      if (isCorrect) {
+        banner.className = 'result-banner show correct';
+        document.getElementById('resultTitle').textContent = 'Correct!';
+        document.getElementById('resultDesc').textContent = 'Great job! Review the explanations below.';
+      } else {
+        banner.className = 'result-banner show incorrect';
+        document.getElementById('resultTitle').textContent = 'Incorrect';
+        document.getElementById('resultDesc').textContent = 'Review the explanations below to understand why.';
+      }
+
+      // Mark options
+      document.querySelectorAll('.option-card').forEach((card, idx) => {
+        card.classList.add('disabled');
+        card.classList.remove('selected');
+
+        if (q.options[idx].correct) {
+          card.classList.add(idx === selectedOption ? 'correct' : 'correct-answer');
+        } else if (idx === selectedOption) {
+          card.classList.add('incorrect');
+        }
+
+        // Show explanations
+        card.querySelector('.explanation').classList.add('show');
+      });
+
+      // Toggle buttons
+      document.getElementById('btnSubmit').style.display = 'none';
+      document.getElementById('btnNext').style.display = 'inline-flex';
+
+      if (currentQuestion === questions.length - 1) {
+        document.getElementById('btnNext').textContent = 'See Results';
+      }
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion >= questions.length) {
+        showResults();
+        return;
+      }
+      renderQuestion();
+    }
+
+    function showResults() {
+      document.getElementById('questionCard').style.display = 'none';
+      const resultsScreen = document.getElementById('resultsScreen');
+      resultsScreen.classList.add('show');
+
+      const pct = Math.round((score / questions.length) * 100);
+      const scoreEl = document.getElementById('finalScore');
+      scoreEl.textContent = `${pct}%`;
+      if (pct < 70) scoreEl.classList.add('failing');
+
+      document.getElementById('finalDetail').textContent = `You answered ${score} out of ${questions.length} questions correctly.`;
+      document.getElementById('progressFill').style.width = '100%';
+    }
+
+    function restartExam() {
+      currentQuestion = 0;
+      score = 0;
+      answered = 0;
+      document.getElementById('scoreBadge').textContent = 'Score: 0 / 0';
+      document.getElementById('questionCard').style.display = 'block';
+      document.getElementById('resultsScreen').classList.remove('show');
+      document.getElementById('finalScore').classList.remove('failing');
+      renderQuestion();
+    }
+
+    function toggleExplanation(event, btn) {
+      event.stopPropagation();
+      const content = btn.nextElementSibling;
+      btn.classList.toggle('open');
+      content.classList.toggle('show');
+    }
+
+    // Initialize
+    document.getElementById('btnSubmit').addEventListener('click', submitAnswer);
+    document.getElementById('btnNext').addEventListener('click', nextQuestion);
+    renderQuestion();
+  </script>
+</body>
+</html>

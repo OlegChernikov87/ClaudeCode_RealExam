@@ -1,0 +1,167 @@
+1. Agentic architecture / оркестрация агентов
+Сценарий:
+В multi-agent пайплайне синтезатор обнаруживает, что набор источников, полученных search-агентом, не покрывает один из важных подтопиков.
+Что спрашивают:
+Какое поведение архитектуры является наиболее корректным?
+Типовые варианты (по смыслу):
+- Синтезатор напрямую вызывает search-агента ещё раз
+- Синтезатор сообщает координатору о пробеле, координатор инициирует новый поиск
+- Координатор сам выявляет пробел, анализируя вывод синтезатора
+- Ничего не делать, так как пайплайн уже завершён
+🧩 Ключевая проверка: кто имеет право инициировать следующий шаг и кто с кем “разговаривает”.
+
+2. Guaranteed compliance / “правило нельзя оставлять на усмотрение модели”
+Сценарий:
+Есть жёсткое бизнес‑правило: операции свыше определённого порога обязательно должны эскалироваться человеку.
+Несмотря на system‑prompt, бот иногда нарушает правило (редко, но бывает).
+Что спрашивают:
+Какое архитектурное решение гарантирует соблюдение правила?
+Типовые варианты:
+- Усилить system prompt (CRITICAL / MUST / NEVER)
+- Добавить few-shot примеры
+- На уровне туллинга или пайплайна блокировать недопустимый вызов
+- Возвращать ошибку из tool и заставлять модель эскалировать
+
+Ключевая проверка: где заканчивается зона доверия к модели и начинается детерминизм системы.
+
+3. Data extraction + галлюцинации в схеме
+Сценарий:
+Модель извлекает структурированные данные из текстовых отзывов.
+Проблемы:
+Для коротких отзывов она “придумывает” поля
+Для саркастичных / двусмысленных — выбирает произвольную категорию
+Что спрашивают:
+Как изменить схему, чтобы минимизировать оба вида ошибок?
+Типовые варианты:
+- Сделать поля optional
+- Разрешить пустые массивы
+- Использовать null
+- Добавить enum вроде unclear / neutral
+- Ввести confidence score
+🧩 Ключевая проверка: различие между “отсутствует”, “пусто” и “неопределимо”.
+
+4. Long-context / точные численные факты
+Сценарий:
+Ассистент обсуждает научные статьи в длинных диалогах.
+При вопросах про конкретные числа (p‑values, sample size) ответы становятся неточными из‑за агрессивных summary.
+Что спрашивают:
+Какое изменение архитектуры наиболее эффективно?
+Типовые варианты:
+- Хранить структурированную базу ключевых фактов
+- Всегда держать методологию в контексте
+- Генерировать summaries “высокой точности”
+- Делать retrieval и подмешивать исходные секции по запросу
+🧩 Ключевая проверка: summary ≠ memory, и recall ≠ generative reasoning.
+
+5. Batch API / context exceeded
+Сценарий:
+Batch из тысяч документов.
+~97% прошли успешно, оставшиеся упали с context exceeded.
+Что спрашивают:
+Какое решение наиболее эффективное и устойчивое?
+Типовые варианты:
+- Перезапустить весь батч
+- Отправить только упавшие документы
+- Разбить упавшие на чанки
+- Увеличить token limit
+🧩 Ключевая проверка: стоимость, устойчивость пайплайна и сохранение контекста.
+
+6. Human escalation — явный vs неявный запрос
+Сценарий:
+Пользователь говорит что‑то вроде:
+“I just want to speak to someone who can actually help”
+При этом прямо сейчас агент уже подтвердил, что проблема решаема ботом.
+Что спрашивают:
+Как должен повести себя агент?
+Типовые варианты:
+Немедленно эскалировать к человеку
+Сначала объяснить, что решение найдено, и предложить выбор
+Проигнорировать фразу как эмоциональный шум
+Всегда эскалировать при любом намёке
+🧩 Ключевая проверка: различие между явным требованием эскалации и фрустрацией.
+
+7. Agent prepends all answers with "Clearly!" or "Let me help you!" even deep in conversation. You want it to reply more reserved.
+a) Change system prompt to instruct to avoid it
+b) Prepend with assistant direct response opening, leaving the model to fill the rest
+c) Lower temperature
+d) Implement postprocessing to strip response from common greeting phrases
+
+2. When using party scheduling assistant the agent in common spends 4.2 turns in clarifying questions, causing X% of people to leave mid conversation. When not asking these questions sometimes people receive incorrect party proposals (venue, dates, budgets). How to fix?
+a) Make a single turn clarifying question (e.g. What venue size, number of people, budget and dates would you prefer?)
+b) Implement an intake form with details
+c) Make default assuptions (next weekend, middle sized venue, mid budget) and correct if needed
+d) Following the convo propose recommendations and adjust on users' answers
+
+3. 45-turn conversation. User asks first to refund (0-15 turn), then for email change (15-20 turn), then about his order (20-45 turn). The conversation is reaching the limit. The user asks the question "What happened with my refund"? How to enable agent to handle this properly
+a) Extract structured data (order id, statuses, info) in a separate context layer
+b) Make narrow summary of previous questions, leaving only current issue history verbatim
+c) Rely on MCP server to fetch actual information
+d) Implement sliding context window (not sure about that variant).
+
+gym assistant, task is to style the responses basing on user's level (if he is expert, then reply in corresponding terms, concise, if he is a beginner - provide step-by step instructions etc. If injuries - add disclaimer to consult physican) - these are included in system prompt. Overall agent is fine, style is good, but agent sometimes struggles to evaluate user's level, and provides detailed answers to experts and vice versa. What is the most DIRECT (I remembered the word "direct" in the question) approach to fix it.
+a) Implement intake form asking for user's experience
+b) Rewrite system prompt, asking it to mirror user's terms and leaving only critical states (e.g. to consult physician on injuries)
+c) Add more branches to system prompt
+d) Don't remember
+
+Compliance requires that refunds exceeding $500 must automatically escalate to a human agent-this rule cannot be left to model discretion. Despite clear system prompt instructions, production logs show the agent occasionally processes high-value refunds directly (3% failure rate). How should you achieve guaranteed compliance?
+A Implement a hook to intercept tool calls; when the refund process amount exceeds $500, block it and invoke human escalation.
+B Add few-shot examples to the prompt showing correct escalation behavior at various refund amounts ($400, $500, $600).
+C Strengthen the system prompt with emphatic language: "CRITICAL POLICY: Refunds over $500 MUST trigger human escalation. NEVER process these directly."
+D Modify the refund tool to return an error with message "Amount exceeds policy limit-please escalate" when threshold is exceeded.
+
+
+The agent verifies customer identity through a multi-step process before resetting passwords. During testing, you notice that after the customer answers the third verification question, the agent asks them to provide their name again, as if the earlier exchange never happened. What's the most likely cause of this behavior?
+A The conversation history isn't being passed in subsequent API requests.
+B The prompt lacks instructions telling Claude to remember information across multiple exchanges.
+C Claude's memory retention is limited to two conversational turns by default, requiring explicit configuration to extend it.
+
+The system processes product reviews using tool use with a defined schema: rating (integer 1-5), pros (string array), cons (string array), and overall_sentiment (enum: positive, negative, mixed). Testing reveals two issues with brief or ambiguous reviews (~20% of the dataset): (1) for reviews like "Great product!", Claude fabricates specific pros and cons rather than indicating this information isn't explicitly stated, and (2) for sarcastic reviews like "Well that was... interesting", Claude picks sentiment arbitrarily since there's no option for ambiguous cases. What schema modification best addresses both issues?
+A. Make pros and cons optional fields, and add "neutral" and "unclear" to the sentiment enum.
+B. Allow empty arrays for pros/cons as valid output, and add "unclear" to the sentiment enum.
+C. Allow null values for pros/cons, and add "unclear" to the sentiment enum.
+D. Add an extraction_confidence field (0.0-1.0) for each value, and filter outputs where any confidence falls below a threshold.
+
+Your research assistant helps users analyze academic papers over extended conversations. User testing reveals a recurring issue: after conversations exceed 60K tokens, users ask follow-up questions requiring precise numerical details from papers discussed earlier—sample sizes, exact p-values, specific inclusion criteria. Your current approach summarizes paper discussions after 8 turns to stay within context limits. Users report that responses to these precision-dependent questions are often hedged or inaccurate. What's the most effective architectural change?
+A. Maintain a structured database of key facts extracted from each paper (sample sizes, statistics, methods) and retrieve relevant entries into context when precision-dependent questions are detected.
+B. Keep source text from methodology and results sections in context permanently, while summarizing only the conversational discussion and interpretation portions.
+C. Use a separate Claude call with explicit instructions to generate higher-fidelity summaries that preserve all numerical details and statistical values.
+D. Implement retrieval that re-injects relevant paper sections when the user's question suggests they need specific numerical details.
+
+Users report that final reports sometimes lack depth on specific subtopics. Investigation shows that the document analysis agent frequently identifies gaps—for instance, noting "the retrieved sources discuss API authentication but lack details on token refresh patterns"—but under the current strict pipeline, this insight isn't actionable since search has already completed. What's the most effective architectural change?
+A. Have the analysis agent report specific gaps to the coordinator, which triggers targeted searches and re-invokes analysis until sufficient.
+B. Add a research planning agent before the search phase that decomposes topics into specific sub-questions.
+C. Have the coordinator review analysis output for gap indicators and re-invoke search with gap-informed queries when gaps are detected.
+D. Have the synthesis agent attach confidence scores to each section and flag areas with insufficient coverage for manual review.
+
+Users report that final reports sometimes lack depth on specific subtopics. Investigation shows that the document analysis agent frequently identifies gaps—for instance, noting "the retrieved sources discuss API authentication but lack details on token refresh patterns"—but under the current strict pipeline, this insight isn't actionable since search has already completed. What's the most effective architectural change?
+A. Have the analysis agent report specific gaps to the coordinator, which triggers targeted searches and re-invokes analysis until sufficient.
+B. Add a research planning agent before the search phase that decomposes topics into specific sub-questions.
+C. Have the coordinator review analysis output for gap indicators and re-invoke search with gap-informed queries when gaps are detected.
+D. Have the synthesis agent attach confidence scores to each section and flag areas with insufficient coverage for manual review.
+
+Вопрос:
+Вы получаете документы, которые необходимо обработать в рамках SLA 30 часов. Вы решаете использовать Message Batches API. Как часто нужно отправлять батчи, чтобы гарантировать соблюдение SLA?
+A) Использовать real-time API вместо Batch API B) Отправлять батч каждые 4 часа C) Отправлять батч каждые 6 часов D) Отправлять батч каждые 8 часов
+
+Вопрос
+почему стракчеред аутпут весь такой классный? с вариантами (откидывая 2 бредовых) что-то вроде
+-"жсон схема" - гаранинтирует "качество"
+-"структура" - позволяет избежать парсинга "неструктурированного" текста
+
+Q: ты используешь этот "слайдинг окно" (держишь последние 25 сообщений, выкидываешь все что раньше), качество падает, бот начинает забывать/путаться, варианты что-то вроде:
+-увеличить окошко до 50 сообщений
+-делать доп. апи кол на каждом турне чтобы сумаризировать откидываемые сообщения и добавлять их в контекст
+-что-то про hybrid подход
+
+Q: контекст заполняется результатами от RAG, места для истории практически не остается. Из вариантов
+-отдать приоритеть бюжета контекста рагу
+-сумаризировать все раг-результаты и апдейтить их на каждом ретриве
+-сделать "слайдинг окошко" для последних пары раг кверей
+-опять что-то про hybrid подход
+
+Q: бот для "постинга чего-то там", когда пост готов спрашивает юзера "готов постить?", юзеры конфирмают кликом за 2 секунды. Статистика показывает что посты кривые - в другие акаунты, кривой топик и т.п. (хотя когда конфирмали ничего не замечали). Как улучшить?
+- add delay for "confirm"
+- ask users to type for confirmation instead of "click"
+- provide "extended" info for confirmation - post, account, time, topic, etc.
+
